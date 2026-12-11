@@ -334,10 +334,10 @@ class SignalPipeline {
       final double uBoost = (excessU / 0.25).clamp(0.0, 1.0) * 55.0;
       final double peakSat;
       if (rawSum < 7000) {
-        peakSat = ((s - 0.915) / 0.035).clamp(0.0, 1.0) * 65.0;
+        peakSat = ((s - 0.885) / 0.031).clamp(0.0, 1.0) * 65.0;
       } else {
         final double hardFootBoost =
-            ((rawSum - 11800) / 2200.0).clamp(0.0, 1.0) * 35.0;
+            ((rawSum - 12100) / 2200.0).clamp(0.0, 1.0) * 35.0;
         final double satBoost = s >= 0.994
             ? 54.0 + ((s - 0.994) / 0.006).clamp(0.0, 1.0) * 26.0
             : 0.0;

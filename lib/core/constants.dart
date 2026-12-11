@@ -19,7 +19,7 @@ class InsoleConstants {
   /// Zone order: [BT, MF, LF, MID, HEEL]
   static const List<double> defaultZoneWeights = <double>[
     1.4, // Big Toe (BT)
-    1.4, // Medial Forefoot (MF)
+    1.15, // Medial Forefoot (MF)
     1.0, // Lateral Forefoot (LF)
     0.6, // Midfoot (MID)
     1.0, // Heel (HEEL)
