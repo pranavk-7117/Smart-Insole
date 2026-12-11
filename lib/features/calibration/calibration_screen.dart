@@ -53,6 +53,7 @@ class _CalibrationScreenState extends ConsumerState<CalibrationScreen> {
   late CalibrationProcessor _processor;
   List<double> _zeros = <double>[0, 0, 0, 0, 0];
   List<double> _standing = <double>[0, 0, 0, 0, 0];
+  List<int> _liveRaw = <int>[0, 0, 0, 0, 0];
 
   @override
   void initState() {
@@ -98,7 +99,10 @@ class _CalibrationScreenState extends ConsumerState<CalibrationScreen> {
           _processor.addStandSample(r, _zeros);
       }
       if (mounted) {
-        setState(() => _stepSamples++);
+        setState(() {
+          _stepSamples++;
+          _liveRaw = List<int>.from(r.rawFsr);
+        });
       }
     });
 
@@ -161,6 +165,22 @@ class _CalibrationScreenState extends ConsumerState<CalibrationScreen> {
         if (!mounted) return;
         setState(() => _completed = true);
     }
+  }
+
+  Future<void> _applyHardwareDefaults() async {
+    _pauseStep();
+    final bool isLeft = ref.read(settingsProvider).config.isLeftFoot;
+    final CalibrationProfile preset = CalibrationProfile.hardwarePreset(
+      isLeftFoot: isLeft,
+    );
+    await ref.read(calibrationProvider.notifier).save(preset);
+    if (!mounted) return;
+    setState(() => _completed = true);
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Recommended default calibration values applied.'),
+      ),
+    );
   }
 
   Future<void> _skipWithCurrentProgress() async {
@@ -312,7 +332,7 @@ class _CalibrationScreenState extends ConsumerState<CalibrationScreen> {
                     children: <Widget>[
                       Expanded(
                         child: Text(
-                          'Step ${_step.stepIndex + 1} of 3: ${_step.title}',
+                          'Step ${_step.stepIndex + 1} of 2: ${_step.title}',
                           style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w700,
                           ),
@@ -325,6 +345,57 @@ class _CalibrationScreenState extends ConsumerState<CalibrationScreen> {
                   LinearProgressIndicator(value: overallProgress, minHeight: 8),
                   const SizedBox(height: 12),
                   Text(_step.hint),
+                  if (_running) ...<Widget>[
+                    const SizedBox(height: 12),
+                    Text(
+                      'Live Sensor Activity',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    ...ZoneId.values.map((ZoneId z) {
+                      final double frac =
+                          (_liveRaw[z.idx] / 4095.0).clamp(0.0, 1.0);
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 4),
+                        child: Row(
+                          children: <Widget>[
+                            SizedBox(
+                              width: 58,
+                              child: Text(
+                                z.code,
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                            Expanded(
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(4),
+                                child: LinearProgressIndicator(
+                                  value: frac,
+                                  minHeight: 7,
+                                  color: frac > 0.05
+                                      ? AppColors.primaryTeal
+                                      : Colors.grey.shade400,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            SizedBox(
+                              width: 38,
+                              child: Text(
+                                '${(frac * 100).round()}%',
+                                textAlign: TextAlign.end,
+                                style: theme.textTheme.labelSmall,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    }),
+                  ],
                   const SizedBox(height: 12),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -362,6 +433,15 @@ class _CalibrationScreenState extends ConsumerState<CalibrationScreen> {
                         child: const Text('Skip'),
                       ),
                     ],
+                  ),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    width: double.infinity,
+                    child: TextButton.icon(
+                      onPressed: _applyHardwareDefaults,
+                      icon: const Icon(Icons.restore, size: 18),
+                      label: const Text('Use Recommended Default Values'),
+                    ),
                   ),
                 ],
               ),

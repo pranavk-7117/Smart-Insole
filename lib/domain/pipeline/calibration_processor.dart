@@ -36,9 +36,14 @@ class CalibrationProcessor {
   List<double> computeZeroOffsets() {
     return List<double>.generate(5, (int i) {
       if (_zeroSamples[i].isEmpty) return 0.0;
+      final List<int> quiet =
+          _zeroSamples[i].where((int e) => e <= 600).toList();
       final List<double> vals =
-          _zeroSamples[i].map((int e) => e.toDouble()).toList()..sort();
-      return _median(vals);
+          (quiet.isNotEmpty ? quiet : _zeroSamples[i])
+              .map((int e) => e.toDouble())
+              .toList()
+            ..sort();
+      return _median(vals).clamp(0.0, 400.0);
     });
   }
 
@@ -53,8 +58,16 @@ class CalibrationProcessor {
   List<double> computeStandingProfile() {
     return List<double>.generate(5, (int i) {
       if (_standSamples[i].isEmpty) return 0.0;
-      final List<double> vals = List<double>.from(_standSamples[i])..sort();
-      return _median(vals);
+      // Skip initial 1.5s settling samples when enough data is collected.
+      final int skip = _standSamples[i].length > 25 ? 15 : 0;
+      final List<double> settled = _standSamples[i].sublist(skip);
+      final List<double> loaded =
+          settled
+              .where((double s) => s > InsoleConstants.contactThreshold)
+              .toList()
+            ..sort();
+      if (loaded.isEmpty) return 0.0;
+      return _percentile(loaded, 0.60);
     });
   }
 
@@ -93,7 +106,7 @@ class CalibrationProcessor {
           return math.max(InsoleConstants.baselineFloorB, standVal);
         }
         unloaded[i] = true;
-        return InsoleConstants.defaultBaselineB;
+        return InsoleConstants.recommendedBaselineB[i];
       }
       final double p90 = _percentile(loaded, 0.90);
       return math.max(

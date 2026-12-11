@@ -33,6 +33,14 @@ class InsoleConstants {
   static const double alphaSmooth = 0.35;
   static const double contactThreshold = 0.05; // c
   static const double defaultBaselineB = 0.5;
+  /// Hardware-tested 1 kOhm standing baselines: [BT, MF, LF, MID, HEEL].
+  static const List<double> recommendedBaselineB = <double>[
+    0.55, // Big Toe
+    0.87, // Medial Forefoot (~3560 ADC)
+    0.89, // Lateral Forefoot (~3645 ADC)
+    0.50, // Midfoot
+    0.91, // Heel (~3725 ADC)
+  ];
   static const double baselineFloorB = 0.15;
   static const double exposureThresholdTheta = 0.50; // theta
   static const double recoveryThresholdThetaR = 0.20; // theta_r

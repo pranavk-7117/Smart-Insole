@@ -27,6 +27,22 @@ class CalibrationProfile {
     );
   }
 
+  /// Hardware-verified default baselines for the 1 kOhm insole configuration.
+  factory CalibrationProfile.hardwarePreset({bool isLeftFoot = false}) {
+    final List<double> preset =
+        List<double>.from(InsoleConstants.recommendedBaselineB);
+    return CalibrationProfile(
+      zeroOffsets: const <double>[0, 0, 0, 0, 0],
+      baselineB: preset,
+      baselineTempC: InsoleConstants.defaultBaselineTempC,
+      calibrationProgress: 1.0,
+      unloadedFlags: const <bool>[false, false, false, false, false],
+      standingProfile: List<double>.from(preset),
+      calibratedAt: DateTime.now(),
+      isLeftFoot: isLeftFoot,
+    );
+  }
+
   final int? id;
   final List<double> zeroOffsets;
   final List<double> baselineB;
