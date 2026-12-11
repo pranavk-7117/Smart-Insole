@@ -152,9 +152,9 @@ class SignalPipeline {
     final ActivityState effectiveActivity;
     if (reading.activity == ActivityState.walk) {
       effectiveActivity = ActivityState.walk;
-    } else if (rawSum < 10300 && maxRaw < 3680) {
+    } else if (rawSum < 9500 && maxRaw < 3550) {
       effectiveActivity = ActivityState.rest;
-    } else if (rawSum >= 7200 && maxRaw >= 3700) {
+    } else if (rawSum >= 9500 && maxRaw >= 3550) {
       effectiveActivity = ActivityState.stand;
     } else {
       effectiveActivity = reading.activity;
