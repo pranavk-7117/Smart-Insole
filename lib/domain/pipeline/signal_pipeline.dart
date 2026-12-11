@@ -222,8 +222,8 @@ class SignalPipeline {
       // while pausing learning during acute overload or true saturation.
       if (effectiveActivity != ActivityState.rest &&
           s > 0.15 &&
-          s < 0.988 &&
-          u <= 1.12) {
+          s < 0.96 &&
+          u <= 1.28) {
         final double learnAlpha = 1.0 - math.exp(-dt / 45.0);
         _adaptiveB[i] =
             (_adaptiveB[i] + learnAlpha * (s - _adaptiveB[i])).clamp(0.25, 0.985);
@@ -326,21 +326,22 @@ class SignalPipeline {
               0.14 * (1.0 - priList[i] / 100.0));
 
       // Acute overload boost:
-      // - Relative to learned baseline: react to either instantaneous or sustained overload (> 1.045)
-      //   so hard presses on near-ceiling 1 kOhm sensors (u = 1.06-1.09) reach High without 20s lag.
-      // - Single-zone focal/finger press (rawSum < 7000): smooth ramp from s = 0.925 (~3788)
-      //   to s = 0.970 (~3972) so hard finger presses reach High (65+) across all zones.
-      // - Multi-zone standing/foot placement (rawSum >= 7000): triggers at true saturation s >= 0.994 (~4070+).
+      // - Relative to learned baseline: > 1.14 avoids false spikes during normal standing.
+      // - Single-zone focal/finger/heel-only press (rawSum < 7000): ramp s = 0.915..0.950 (3747..3890 ADC).
+      // - Multi-zone hard standing (rawSum >= 7000): total load > 11800 or true saturation s >= 0.994.
       final double peakU = math.max(u, uBarList[i]);
-      final double excessU = math.max(0.0, peakU - 1.045);
-      final double uBoost = (excessU / 0.055).clamp(0.0, 1.0) * 55.0;
+      final double excessU = math.max(0.0, peakU - 1.14);
+      final double uBoost = (excessU / 0.25).clamp(0.0, 1.0) * 55.0;
       final double peakSat;
       if (rawSum < 7000) {
-        peakSat = ((s - 0.925) / 0.045).clamp(0.0, 1.0) * 65.0;
+        peakSat = ((s - 0.915) / 0.035).clamp(0.0, 1.0) * 65.0;
       } else {
-        peakSat = s >= 0.994
+        final double hardFootBoost =
+            ((rawSum - 11800) / 2200.0).clamp(0.0, 1.0) * 35.0;
+        final double satBoost = s >= 0.994
             ? 54.0 + ((s - 0.994) / 0.006).clamp(0.0, 1.0) * 26.0
             : 0.0;
+        peakSat = math.max(hardFootBoost, satBoost);
       }
 
       double rawRho = baseRho + math.max(uBoost, peakSat);
