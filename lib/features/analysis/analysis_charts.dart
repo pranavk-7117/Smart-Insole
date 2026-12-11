@@ -89,36 +89,35 @@ class AnalysisBody extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Text(
-                'Session Summary',
+                'How Your Feet Did',
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 4),
+              Text(
+                'A simple overview of your foot comfort, activity, and busiest area.',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 12),
               Wrap(
                 spacing: 16,
                 runSpacing: 10,
                 children: <Widget>[
-                  _StatTile('Mean FLRI', summary.meanFlri.toStringAsFixed(1)),
+                  _StatTile('Avg Load', '${summary.meanFlri.round()} / 100'),
+                  _StatTile('Peak Load', '${summary.peakFlri.round()} / 100'),
+                  _StatTile('Busiest Area', summary.peakZone.label),
+                  _StatTile('Recovery', '${summary.avgPri.round()}%'),
                   _StatTile(
-                    'Median FLRI',
-                    summary.medianFlri.toStringAsFixed(1),
+                    'Steps / Pace',
+                    '${summary.totalSteps} • ${summary.avgCadenceSpm.round()}/min',
                   ),
-                  _StatTile('P95 FLRI', summary.p95Flri.toStringAsFixed(1)),
-                  _StatTile('Peak Zone', summary.peakZone.code),
-                  _StatTile(
-                    'Total PEI',
-                    '${summary.totalExposureWeu.toStringAsFixed(1)} WEU',
-                  ),
-                  _StatTile('Avg PRI', summary.avgPri.toStringAsFixed(0)),
                   _StatTile('Alerts', '${summary.alertCount}'),
-                  _StatTile(
-                    'Steps / Cadence',
-                    '${summary.totalSteps} • ${summary.avgCadenceSpm.round()} spm',
-                  ),
                   if (summary.flriDeltaVsPrevious != null)
                     _StatTile(
-                      'vs Prev Session',
+                      'vs Last Session',
                       '${summary.flriDeltaVsPrevious! >= 0 ? '+' : ''}'
                           '${summary.flriDeltaVsPrevious!.toStringAsFixed(1)}',
                     ),
@@ -135,7 +134,7 @@ class AnalysisBody extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Text(
-                'Preventive Insights',
+                'What This Means for You',
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
@@ -224,9 +223,16 @@ class AnalysisBody extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Text(
-                'Balance Ratios',
+                'Weight Balance',
                 style: theme.textTheme.titleSmall?.copyWith(
                   fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Shows if your weight leans more toward your toes or heel, and inner or outer edge.',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
                 ),
               ),
               const SizedBox(height: 10),
@@ -338,10 +344,17 @@ class _FlriTrendCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(
-            'FLRI Trend',
+            'Foot Load Over Time',
             style: Theme.of(
               context,
             ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Green = Comfortable, Amber = Moderate, Red = High pressure.',
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
           const SizedBox(height: 10),
           SizedBox(
@@ -424,10 +437,17 @@ class _StackedHourlyExposureCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(
-            'Exposure per Zone per Hour (WEU)',
+            'Hourly Pressure by Foot Area',
             style: Theme.of(
               context,
             ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Shows which hours and areas carried the most cumulative load.',
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
           const SizedBox(height: 10),
           SizedBox(
@@ -503,17 +523,30 @@ class _ZoneRadarCard extends StatelessWidget {
       100.0 - snapshot.pri[worst],
       100.0 - snapshot.stressBudgetPct[worst],
     ];
-    const List<String> titles = <String>['ρ', 'ARM', 'PEI%', '1-PRI', '1-SB'];
+    const List<String> titles = <String>[
+      'Risk',
+      'Fatigue',
+      'Share',
+      'Strain',
+      'Used',
+    ];
 
     return GlassCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(
-            'Zone Radar (${snapshot.worstZone.label})',
+            'Busiest Area Profile (${snapshot.worstZone.label})',
             style: Theme.of(
               context,
             ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Smaller shape means lower strain on your ${snapshot.worstZone.label.toLowerCase()}.',
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
           const SizedBox(height: 10),
           SizedBox(
@@ -682,10 +715,17 @@ class _CopDensityCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(
-            'COP Density',
+            'Weight Center Map',
             style: Theme.of(
               context,
             ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Where your balance rested most.',
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
           const SizedBox(height: 8),
           SizedBox(
@@ -739,10 +779,17 @@ class _RiskTimeHistogramCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(
-            'Risk-Time (min)',
+            'Time in Each Zone (min)',
             style: Theme.of(
               context,
             ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Minutes spent in Low, Moderate, and High load.',
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
           const SizedBox(height: 8),
           SizedBox(
@@ -843,7 +890,7 @@ class _TempVsPressureCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: <Widget>[
               Text(
-                'Temp vs Total Pressure',
+                'Warmth vs. Pressure',
                 style: Theme.of(
                   context,
                 ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
@@ -899,10 +946,17 @@ class _CalendarHeatmapCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(
-            '28-Day Peak FLRI Calendar',
+            '28-Day Peak Comfort Calendar',
             style: Theme.of(
               context,
             ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Daily highest foot load over the past 4 weeks.',
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
           const SizedBox(height: 10),
           Wrap(

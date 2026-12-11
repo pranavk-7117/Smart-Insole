@@ -67,7 +67,9 @@ class _ZoneDetailScreenState extends ConsumerState<ZoneDetailScreen> {
                 ),
                 const SizedBox(height: 14),
                 _ZoneLineChartCard(
-                  title: 'Relative Pressure (u) & Recovery Shading',
+                  title: 'Pressure vs. Your Normal',
+                  subtitle:
+                      '1.0 is your normal standing pressure; shaded green means gentle rest.',
                   maxY: 2.0,
                   spots: List<FlSpot>.generate(
                     slice.length,
@@ -79,7 +81,9 @@ class _ZoneDetailScreenState extends ConsumerState<ZoneDetailScreen> {
                 ),
                 const SizedBox(height: 12),
                 _ZoneLineChartCard(
-                  title: 'Zone Risk Score (ρ) & ARM',
+                  title: 'Area Load & Fatigue',
+                  subtitle:
+                      'Red shows current pressure risk; purple tracks built-up fatigue.',
                   maxY: 100.0,
                   spots: List<FlSpot>.generate(
                     slice.length,
@@ -95,7 +99,9 @@ class _ZoneDetailScreenState extends ConsumerState<ZoneDetailScreen> {
                 ),
                 const SizedBox(height: 12),
                 _ZoneLineChartCard(
-                  title: 'Stress Budget (%)',
+                  title: 'Comfort Reserve (%)',
+                  subtitle:
+                      'How much cushion this area has left before needing a brief break.',
                   maxY: 100.0,
                   spots: List<FlSpot>.generate(
                     slice.length,
@@ -134,12 +140,14 @@ class _ZoneLineChartCard extends StatelessWidget {
     required this.maxY,
     required this.spots,
     required this.lineColor,
+    this.subtitle,
     this.secondarySpots,
     this.secondaryColor,
     this.recoveryThreshold,
   });
 
   final String title;
+  final String? subtitle;
   final double maxY;
   final List<FlSpot> spots;
   final Color lineColor;
@@ -159,6 +167,15 @@ class _ZoneLineChartCard extends StatelessWidget {
               context,
             ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
           ),
+          if (subtitle != null) ...<Widget>[
+            const SizedBox(height: 4),
+            Text(
+              subtitle!,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
           const SizedBox(height: 12),
           SizedBox(
             height: 170,

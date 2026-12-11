@@ -26,29 +26,29 @@ class InsightsGenerator {
     final int shareRounded = peiSharePct[topZoneIdx].round();
     if (shareRounded > 0) {
       insights.add(
-        '${topZone.label} took $shareRounded% of this session\'s weighted exposure.',
+        'Most of your foot pressure ($shareRounded%) was carried by your ${topZone.label.toLowerCase()}.',
       );
     }
 
     // Recovery during standing
     if (standMinutes >= 5.0 && avgPriStand < 45.0) {
       insights.add(
-        'Recovery was lowest during prolonged standing periods (avg PRI ${avgPriStand.round()}); consider brief seated breaks or shifting stance.',
+        'Your feet had limited rest during standing (${avgPriStand.round()}% recovery). A brief seated break or shifting weight helps.',
       );
     }
 
     // High-risk time
     if (summary.minutesHigh > 1.0) {
       insights.add(
-        'Foot load spent ${summary.minutesHigh.toStringAsFixed(1)} min in the High band (>65). Consider offloading ${summary.peakZone.label.toLowerCase()} earlier when PTR drops.',
+        'You spent ${summary.minutesHigh.toStringAsFixed(1)} min in High pressure. Try easing load off your ${summary.peakZone.label.toLowerCase()} earlier.',
       );
     } else if (summary.minutesModerate > 5.0) {
       insights.add(
-        'Load stayed mostly in Low/Moderate bands with ${summary.minutesModerate.toStringAsFixed(1)} min in Moderate.',
+        'Your pressure stayed mostly comfortable, with ${summary.minutesModerate.toStringAsFixed(1)} min in Moderate load.',
       );
     } else {
       insights.add(
-        'Overall load remained well within the Low band (mean FLRI ${summary.meanFlri.toStringAsFixed(1)}).',
+        'Great job — your foot pressure stayed in the comfortable Low zone (avg ${summary.meanFlri.round()}/100).',
       );
     }
 

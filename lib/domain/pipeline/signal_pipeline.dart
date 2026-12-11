@@ -327,14 +327,14 @@ class SignalPipeline {
 
       // Acute overload boost:
       // - Relative to learned baseline: uBar > 1.12
-      // - Single-zone focal press (rawSum < 7000): smooth ramp from s = 0.955 (~3910) to 0.985 (~4033)
-      //   so hard hand presses (~3965-4095) enter High (65+) smoothly without a cliff.
-      // - Multi-zone standing (rawSum >= 7000): triggers at true saturation s >= 0.994 (~4070+).
+      // - Single-zone focal/finger press (rawSum < 7000): smooth ramp from s = 0.925 (~3788)
+      //   to s = 0.970 (~3972) so hard finger presses reach High (65+) across all zones.
+      // - Multi-zone standing/foot placement (rawSum >= 7000): triggers at true saturation s >= 0.994 (~4070+).
       final double excessU = math.max(0.0, uBarList[i] - 1.12);
       final double uBoost = (excessU / 0.35).clamp(0.0, 1.0) * 60.0;
       final double peakSat;
       if (rawSum < 7000) {
-        peakSat = ((s - 0.955) / 0.030).clamp(0.0, 1.0) * 60.0;
+        peakSat = ((s - 0.925) / 0.045).clamp(0.0, 1.0) * 65.0;
       } else {
         peakSat = s >= 0.994
             ? 54.0 + ((s - 0.994) / 0.006).clamp(0.0, 1.0) * 26.0

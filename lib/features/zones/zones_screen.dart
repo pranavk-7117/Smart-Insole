@@ -21,7 +21,7 @@ class ZonesScreen extends ConsumerWidget {
     final ThemeData theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Plantar Zones')),
+      appBar: AppBar(title: const Text('Foot Areas')),
       body: snap == null
           ? Center(
               child: Padding(
@@ -33,14 +33,14 @@ class ZonesScreen extends ConsumerWidget {
                       const Icon(Icons.grid_view_rounded, size: 48),
                       const SizedBox(height: 12),
                       Text(
-                        'No live zone telemetry',
+                        'Waiting for insole connection',
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
                       ),
                       const SizedBox(height: 6),
                       const Text(
-                        'Connect an ESP32 SmartInsole or replay a session CSV to inspect per-zone metrics.',
+                        'Connect your Smart Insole to see live pressure, recovery, and comfort for each part of your foot.',
                         textAlign: TextAlign.center,
                       ),
                     ],
@@ -60,12 +60,12 @@ class ZonesScreen extends ConsumerWidget {
                     ? Colors.grey
                     : AppColors.riskBandColor(rho);
                 final String stateLabel = noLoad
-                    ? 'No Load'
+                    ? 'Resting'
                     : rho > 65
-                        ? 'High'
+                        ? 'High Pressure'
                         : rho >= 35
                             ? 'Moderate'
-                            : 'Low';
+                            : 'Comfortable';
 
                 final List<FlSpot> spark = <FlSpot>[];
                 final int startIdx = history.length > 30
@@ -89,14 +89,16 @@ class ZonesScreen extends ConsumerWidget {
                         children: <Widget>[
                           Expanded(
                             child: Text(
-                              '${zone.label} (${zone.code})',
+                              zone.label,
                               style: theme.textTheme.titleMedium?.copyWith(
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
                           ),
                           StatusChip(
-                            label: '$stateLabel • ρ ${rho.round()}',
+                            label: noLoad
+                                ? stateLabel
+                                : '$stateLabel • ${rho.round()}/100',
                             color: bandColor,
                           ),
                         ],
@@ -133,13 +135,15 @@ class ZonesScreen extends ConsumerWidget {
                               runSpacing: 4,
                               children: <Widget>[
                                 _MetricPill(
-                                  'PEI60',
-                                  snap.pei60[i].toStringAsFixed(1),
+                                  'Pressure',
+                                  '${(snap.smoothedS[i] * 100).round()}%',
                                 ),
-                                _MetricPill('PRI', '${snap.pri[i].round()}'),
-                                _MetricPill('ARM', '${snap.armA[i].round()}'),
                                 _MetricPill(
-                                  'Load',
+                                  'Recovery',
+                                  '${snap.pri[i].round()}%',
+                                ),
+                                _MetricPill(
+                                  'Share',
                                   '${snap.loadDistributionPct[i].round()}%',
                                 ),
                               ],
@@ -151,7 +155,7 @@ class ZonesScreen extends ConsumerWidget {
                       Row(
                         children: <Widget>[
                           Text(
-                            'Stress Budget: ${snap.stressBudgetPct[i].round()}%',
+                            'Comfort Reserve: ${snap.stressBudgetPct[i].round()}%',
                             style: theme.textTheme.bodySmall,
                           ),
                           const SizedBox(width: 10),
