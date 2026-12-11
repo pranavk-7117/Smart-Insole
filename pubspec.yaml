@@ -1,0 +1,50 @@
+name: smart_insole
+description: "Adaptive Smart Insole System — preventive foot-load monitoring companion app."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.11.5
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  flutter_riverpod: ^2.6.1
+  go_router: ^14.6.2
+  fl_chart: ^0.70.2
+  flutter_blue_plus: ^1.35.2
+  web_socket_channel: ^3.0.1
+  multicast_dns: ^0.3.2+7
+  wifi_iot: ^0.3.19+1
+  drift: ^2.22.1
+  sqlite3_flutter_libs: ^0.5.27
+  path_provider: ^2.1.5
+  path: ^1.9.0
+  shared_preferences: ^2.3.3
+  flutter_local_notifications: ^18.0.1
+  permission_handler: ^11.3.1
+  csv: ^6.0.0
+  share_plus: ^10.1.3
+  pdf: ^3.11.1
+  printing: ^5.13.4
+  flutter_animate: ^4.5.2
+  file_picker: ^8.1.7
+  intl: ^0.20.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  drift_dev: ^2.22.1
+  build_runner: ^2.4.13
+
+dependency_overrides:
+  archive: ^4.7.1
+
+flutter:
+  uses-material-design: true
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Regular.ttf
