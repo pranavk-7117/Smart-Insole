@@ -208,49 +208,65 @@ class _LiveDashboardScreenState extends ConsumerState<LiveDashboardScreen> {
                   ),
                   const SizedBox(height: 12),
 
-                  // PTR Countdown + Steps / Cadence Row (50/50)
+                  // Foot Comfort + Steps / Cadence Row (50/50)
                   IntrinsicHeight(
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: <Widget>[
                         Expanded(
-                          child: GlassCard(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: <Widget>[
-                                Text(
-                                  'PTR Countdown',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: theme.textTheme.labelMedium?.copyWith(
-                                    color: theme.colorScheme.onSurfaceVariant,
-                                  ),
-                                ),
-                                const SizedBox(height: 6),
-                                FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  alignment: Alignment.centerLeft,
-                                  child: Text(
-                                    snap.formattedPtr,
-                                    style: theme.textTheme.headlineSmall
-                                        ?.copyWith(
-                                      fontWeight: FontWeight.w800,
-                                      color: snap.minPtrMinutes < 10
-                                          ? AppColors.riskHigh
-                                          : snap.minPtrMinutes < 20
-                                          ? AppColors.riskModerate
-                                          : AppColors.riskLow,
+                          child: Builder(
+                            builder: (BuildContext context) {
+                              final double minBudget = snap.stressBudgetPct
+                                  .reduce((double a, double b) => a < b ? a : b);
+                              final Color comfortColor = minBudget >= 60
+                                  ? AppColors.riskLow
+                                  : minBudget >= 30
+                                  ? AppColors.riskModerate
+                                  : AppColors.riskHigh;
+                              final String comfortNote = minBudget >= 60
+                                  ? 'Healthy reserve'
+                                  : minBudget >= 30
+                                  ? 'Consider a short break'
+                                  : 'Rest & offload';
+                              return GlassCard(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: <Widget>[
+                                    Text(
+                                      'Foot Comfort',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style:
+                                          theme.textTheme.labelMedium?.copyWith(
+                                        color:
+                                            theme.colorScheme.onSurfaceVariant,
+                                      ),
                                     ),
-                                  ),
+                                    const SizedBox(height: 6),
+                                    FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      alignment: Alignment.centerLeft,
+                                      child: Text(
+                                        '${minBudget.round()}%',
+                                        style: theme.textTheme.headlineSmall
+                                            ?.copyWith(
+                                          fontWeight: FontWeight.w800,
+                                          color: comfortColor,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      comfortNote,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: theme.textTheme.bodySmall,
+                                    ),
+                                  ],
                                 ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  'Est. time to risk',
-                                  style: theme.textTheme.bodySmall,
-                                ),
-                              ],
-                            ),
+                              );
+                            },
                           ),
                         ),
                         const SizedBox(width: 12),

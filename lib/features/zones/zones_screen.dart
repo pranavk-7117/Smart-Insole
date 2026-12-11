@@ -66,12 +66,6 @@ class ZonesScreen extends ConsumerWidget {
                         : rho >= 35
                             ? 'Moderate'
                             : 'Low';
-                final double ptr = snap.ptrMinutes[i];
-                final String ptrText = ptr.isInfinite
-                    ? 'Stable'
-                    : ptr >= 240
-                    ? '240+ min'
-                    : '${ptr.round()} min';
 
                 final List<FlSpot> spark = <FlSpot>[];
                 final int startIdx = history.length > 30
@@ -144,7 +138,10 @@ class ZonesScreen extends ConsumerWidget {
                                 ),
                                 _MetricPill('PRI', '${snap.pri[i].round()}'),
                                 _MetricPill('ARM', '${snap.armA[i].round()}'),
-                                _MetricPill('PTR', ptrText),
+                                _MetricPill(
+                                  'Load',
+                                  '${snap.loadDistributionPct[i].round()}%',
+                                ),
                               ],
                             ),
                           ),

@@ -291,7 +291,6 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
               const SizedBox(height: 6),
               Text(
                 'FLRI: ${alert.flri.round()} • '
-                'PTR: ${alert.ptrMinutes.isInfinite ? "Stable" : "${alert.ptrMinutes.round()} min"} • '
                 'Activity: ${alert.activity.label}',
               ),
               const SizedBox(height: 12),

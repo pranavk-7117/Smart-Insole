@@ -164,7 +164,7 @@ class AlertEngine {
                 : 'Elevated Load on ${targetZone.label}',
             message:
                 'Foot Load Index ${snapshot.flri.round()} • '
-                'Est. time to risk: ${snapshot.formattedPtr}.',
+                'Activity: ${snapshot.activity.label}.',
             suggestedAction: targetZone.suggestedOffloadAction,
             snapshot: snapshot,
           ),
