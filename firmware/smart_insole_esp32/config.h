@@ -30,8 +30,8 @@
 #define FSR_HEEL              36  // Heel (VP / ADC1_CH0)
 #define FSR_MIDFOOT           33  // Midfoot (ADC1_CH5)
 #define FSR_TOE               35  // Big Toe (ADC1_CH7)
-#define FSR_LATERAL           34  // Lateral Forefoot (ADC1_CH6)
-#define FSR_MEDIAL            32  // Medial Forefoot (ADC1_CH4)
+#define FSR_LATERAL           32  // Lateral Forefoot (ADC1_CH4)
+#define FSR_MEDIAL            34  // Medial Forefoot (ADC1_CH6)
 
 // App packet order: [big_toe, medial_forefoot, lateral_forefoot, midfoot, heel]
 #define PIN_FSR_BT            FSR_TOE
