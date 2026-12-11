@@ -25,13 +25,7 @@ enum _CalStep {
     1,
     'Standing Baseline',
     InsoleConstants.calStandSeconds,
-    'Stand naturally with balanced weight for 10 seconds.',
-  ),
-  walk(
-    2,
-    'Walking / Load Baseline',
-    InsoleConstants.calWalkSeconds,
-    'Walk normally (or press each zone firmly) for 20 seconds to set your personalized load baseline.',
+    'Stand naturally with balanced weight for 10 seconds to set your personalized baseline.',
   );
 
   const _CalStep(this.stepIndex, this.title, this.durationSeconds, this.hint);
@@ -102,8 +96,6 @@ class _CalibrationScreenState extends ConsumerState<CalibrationScreen> {
           _processor.addZeroSample(r);
         case _CalStep.stand:
           _processor.addStandSample(r, _zeros);
-        case _CalStep.walk:
-          _processor.addWalkSample(r, _zeros);
       }
       if (mounted) {
         setState(() => _stepSamples++);
@@ -160,12 +152,6 @@ class _CalibrationScreenState extends ConsumerState<CalibrationScreen> {
         });
       case _CalStep.stand:
         _standing = _processor.computeStandingProfile();
-        setState(() {
-          _step = _CalStep.walk;
-          _elapsedS = 0;
-          _stepSamples = 0;
-        });
-      case _CalStep.walk:
         final CalibrationProfile profile = _processor.buildProfile(
           progress: 1.0,
           zeroOffsetsOverride: _zeros,
@@ -179,7 +165,7 @@ class _CalibrationScreenState extends ConsumerState<CalibrationScreen> {
 
   Future<void> _skipWithCurrentProgress() async {
     _pauseStep();
-    final double progress = (_step.stepIndex / 3.0).clamp(0.0, 0.9);
+    final double progress = (_step.stepIndex / 2.0).clamp(0.0, 0.9);
     final CalibrationProfile profile = _processor.buildProfile(
       progress: progress,
       zeroOffsetsOverride: _zeros,
@@ -202,7 +188,7 @@ class _CalibrationScreenState extends ConsumerState<CalibrationScreen> {
         (_elapsedS / _step.durationSeconds).clamp(0.0, 1.0);
     final double overallProgress = _completed
         ? 1.0
-        : ((_step.stepIndex + stepProgress) / 3.0).clamp(0.0, 1.0);
+        : ((_step.stepIndex + stepProgress) / 2.0).clamp(0.0, 1.0);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Calibration')),

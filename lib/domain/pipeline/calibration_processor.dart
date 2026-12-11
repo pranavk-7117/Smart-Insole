@@ -82,17 +82,20 @@ class CalibrationProcessor {
     final List<double> standing = standingOverride ?? computeStandingProfile();
     final List<bool> unloaded = List<bool>.filled(5, false);
     final List<double> baselines = List<double>.generate(5, (int i) {
+      final double standVal = i < standing.length ? standing[i] : 0.0;
       final List<double> loaded =
           _walkSamples[i]
               .where((double s) => s > InsoleConstants.contactThreshold)
               .toList()
             ..sort();
       if (loaded.isEmpty) {
+        if (standVal > InsoleConstants.contactThreshold) {
+          return math.max(InsoleConstants.baselineFloorB, standVal);
+        }
         unloaded[i] = true;
         return InsoleConstants.defaultBaselineB;
       }
       final double p90 = _percentile(loaded, 0.90);
-      final double standVal = i < standing.length ? standing[i] : 0.0;
       return math.max(
         InsoleConstants.baselineFloorB,
         math.max(p90, standVal),
